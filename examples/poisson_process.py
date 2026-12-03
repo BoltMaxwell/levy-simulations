@@ -2,7 +2,7 @@ r"""Sample paths of a Poisson process with rate $\lambda = 10$ on $[0, 1]$.
 
     uv run python examples/poisson_process.py
 
-Writes figures/poisson_process.png and .pdf.
+Writes figures/poisson_process.pdf.
 """
 
 from pathlib import Path
@@ -30,7 +30,7 @@ def main():
     jumps = np.asarray(sample_jump_times(keys(), RATE, N_PATHS, n_max))
     assert (jumps[:, -1] > HORIZON).all(), "a path ran out of jumps; raise n_max"
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.2), dpi=200)
+    fig, ax = plt.subplots(figsize=(7.5, 4.2), dpi=300)
     for i, path in enumerate(jumps):
         t = path[path <= HORIZON]
         # A path is a right-continuous step function: 0 until the first jump,
@@ -68,10 +68,9 @@ def main():
 
     out = Path(__file__).resolve().parent.parent / "figures"
     out.mkdir(exist_ok=True)
-    for ext in ("png", "pdf"):
-        fig.savefig(out / f"poisson_process.{ext}")
+    fig.savefig(out / "poisson_process.pdf", dpi=300)
     print("N_T per path:", [(p <= HORIZON).sum().item() for p in jumps])
-    print("wrote", out / "poisson_process.png")
+    print("wrote", out / "poisson_process.pdf")
 
 
 if __name__ == "__main__":

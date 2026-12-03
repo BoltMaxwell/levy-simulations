@@ -11,7 +11,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-uv run python examples/poisson_process.py   # writes figures/poisson_process.png
+uv run python examples/poisson_process.py   # writes figures/poisson_process.pdf
 uv run pytest
 ```
 
@@ -21,7 +21,7 @@ uv run pytest
 |---|---|---|---|
 | Poisson process, rate $\lambda$ | `levysim.poisson` | `examples/poisson_process.py` | exact: jump times are running sums of $\mathrm{Exp}(\lambda)$ waiting times |
 
-![Sample paths of a Poisson process with rate 10](figures/poisson_process.png)
+Figures are written as PDF: [sample paths of a Poisson process with rate 10](figures/poisson_process.pdf).
 
 ## Random numbers
 
