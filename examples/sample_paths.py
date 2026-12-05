@@ -5,7 +5,8 @@ r"""Sample paths of four Lévy processes on $[0, 1]$.
 Brownian motion, a Poisson process, a compound Poisson process and a Lévy
 jump-diffusion. Writes one figure per process and one with all four:
 figures/brownian_motion.pdf, figures/compound_poisson.pdf,
-figures/jump_diffusion.pdf and figures/four_processes.pdf.
+figures/jump_diffusion.pdf, figures/four_processes.pdf and, in one row,
+figures/four_processes_row.pdf.
 """
 
 from pathlib import Path
@@ -86,7 +87,7 @@ def simulate():
         "poisson_process": ("Poisson process", r"$N_t$", "step",
                             [(x, y, None) for x, y in poisson]),
         "compound_poisson": (
-            "Compound Poisson process", r"$\sum_{k \leq N_t} J_k$", "step",
+            "Compound Poisson", r"$\sum_{k \leq N_t} J_k$", "step",
             [(x, y, None) for x, y in compound]),
         "jump_diffusion": ("Jump-diffusion", r"$L_t$", "line",
                            [(t, y, c) for y, c in zip(path, n)]),
@@ -148,6 +149,15 @@ def main():
     fig.tight_layout(h_pad=1.6, w_pad=2.0)
     fig.savefig(out / "four_processes.pdf", dpi=300)
     print("wrote", out / "four_processes.pdf")
+    plt.close(fig)
+
+    # The same four in one row, for a wide strip under an equation on a slide.
+    fig, axes = plt.subplots(1, 4, figsize=(12.3, 3.0), dpi=300)
+    for ax, name in zip(axes, order):
+        draw(ax, *sims[name])
+    fig.tight_layout(w_pad=1.2)
+    fig.savefig(out / "four_processes_row.pdf", dpi=300)
+    print("wrote", out / "four_processes_row.pdf")
 
 
 if __name__ == "__main__":
