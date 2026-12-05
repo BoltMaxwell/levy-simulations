@@ -4,7 +4,14 @@ version = "0.1.0"
 description = "Simulating Lévy processes in JAX"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["jax", "matplotlib"]
+dependencies = [
+    "arviz>=0.23.4",
+    "blackjax>=1.7.1",
+    "jax",
+    "matplotlib",
+    "numpy>=2.4.6",
+    "scipy>=1.17.1",
+]
 
 [dependency-groups]
 dev = ["pytest"]

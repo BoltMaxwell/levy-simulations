@@ -13,6 +13,8 @@ Requires [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run python examples/poisson_process.py   # writes figures/poisson_process.pdf
 uv run python examples/sample_paths.py      # four processes, one figure each and one of all four
+uv run python examples/download_data.py     # public daily series into data/ (git-ignored)
+uv run python examples/fit_series.py        # fit diffusion and jump-diffusion to 2-year Treasury changes (a few minutes)
 uv run pytest
 ```
 
@@ -46,3 +48,31 @@ keys = KeyStream(0)                        # the only seed in the program
 jumps = sample_jump_times(keys(), 10.0, n_paths=5, n_max=max_jumps(10.0, 1.0))
 more = sample_jump_times(keys(), 10.0, n_paths=5, n_max=max_jumps(10.0, 1.0))  # independent
 ```
+
+## Fitting to data
+
+`examples/fit_series.py` fits a Brownian drift-diffusion (M0) and a Merton
+jump-diffusion (M1) to the same daily series, by maximum likelihood and by NUTS
+([blackjax](https://github.com/blackjax-devs/blackjax)), and compares them.
+Increments are i.i.d. under both, so the density of one day's change is a normal
+(M0) or a Poisson-weighted mixture of normals (M1), computed in log space in
+`levysim.merton`; `levysim.bayes` holds the priors and the sampler; `levysim.data`
+loads and downloads the series. Nothing is shipped: `data/` is git-ignored and
+`examples/download_data.py` fetches
+
+- FRED series [DGS2](https://fred.stlouisfed.org/series/DGS2), the 2-year US
+  Treasury yield (daily changes in basis points; no API key needed), and
+- optionally the Kenneth French library's daily `Mkt-RF` (the whole US market in
+  excess of the bill rate, in percent; not the S&P 500):
+  `uv run python examples/download_data.py french`, then
+  `uv run python examples/fit_series.py french`.
+
+The default run uses DGS2 for 2019-01-02 to 2024-12-17. It reads
+`data/twoYearTnote.csv` if present and otherwise the file from the downloader
+(the whole series from 1976, cut to those dates; this gives one more change, the
+first of 2019, than the local copy). Figures are `figures/tnote_*.pdf`, numbers are in `results/tnote.json`.
+The Poisson sum is truncated at 30 terms, and `b` in M1 is the uncompensated
+drift (the compensated drift of `jump_diffusion_path` is $b + \lambda\mu_J$);
+see the docstring of `levysim.merton`. The jump model is a fat-tailed
+description of daily changes; whether the heavy tails are jumps, or changing
+volatility, is not something i.i.d. data can settle.
