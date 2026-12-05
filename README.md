@@ -12,7 +12,7 @@ you click it.
 
 | Slide | Figure | Made by |
 |---|---|---|
-| Motivation | [**`figures/tnote_fit_slide.pdf`**](figures/tnote_fit_slide.pdf): daily changes of the 2-year Treasury yield, 2019 to 2024, with the fitted density of a Brownian motion with drift and of the same model with jumps | `uv run python examples/fit_slide_figure.py` (needs the data, see below) |
+| Motivation | [**`figures/tnote_fit_slide.pdf`**](figures/tnote_fit_slide.pdf): daily changes of the 2-year Treasury yield, 2019 to 2024, with the fitted densities of a diffusion (Brownian motion with drift) and of a jump-diffusion | `uv run python examples/fit_slide_figure.py` (needs the data, see below) |
 | Construction of the jump-diffusion | [**`figures/four_processes_row.pdf`**](figures/four_processes_row.pdf): one sample path each of Brownian motion, a Poisson process, a compound Poisson process and a jump-diffusion; blue is continuous motion, orange is a jump | `uv run python examples/sample_paths.py` |
 
 ## Run it
