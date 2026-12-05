@@ -5,6 +5,16 @@ talk on Lévy processes. The notation follows A. Papapantoleon, *An introduction
 to Lévy processes with applications in finance*,
 [arXiv:0804.0482](https://arxiv.org/abs/0804.0482).
 
+## Figures in the talk
+
+Two figures from this repository are on the slides. GitHub shows each PDF when
+you click it.
+
+| Slide | Figure | Made by |
+|---|---|---|
+| Motivation | [**`figures/tnote_fit_slide.pdf`**](figures/tnote_fit_slide.pdf): daily changes of the 2-year Treasury yield, 2019 to 2024, with the fitted density of a Brownian motion with drift and of the same model with jumps | `uv run python examples/fit_slide_figure.py` (needs the data, see below) |
+| Construction of the jump-diffusion | [**`figures/four_processes_row.pdf`**](figures/four_processes_row.pdf): one sample path each of Brownian motion, a Poisson process, a compound Poisson process and a jump-diffusion; blue is continuous motion, orange is a jump | `uv run python examples/sample_paths.py` |
+
 ## Run it
 
 Requires [uv](https://docs.astral.sh/uv/).
@@ -15,6 +25,7 @@ uv run python examples/poisson_process.py   # writes figures/poisson_process.pdf
 uv run python examples/sample_paths.py      # four processes, one figure each and one of all four
 uv run python examples/download_data.py     # public daily series into data/ (git-ignored)
 uv run python examples/fit_series.py        # fit diffusion and jump-diffusion to 2-year Treasury changes (a few minutes)
+uv run python examples/fit_slide_figure.py  # the fit in one panel, for the slide
 uv run pytest
 ```
 
@@ -28,7 +39,8 @@ uv run pytest
 | Lévy jump-diffusion, equation (3.1) of the notes | `levysim.jump_diffusion` | `examples/sample_paths.py` | exact on a time grid: drift, Brownian motion and compensated compound Poisson process simulated separately and added |
 
 Figures are written as PDF:
-[all four processes](figures/four_processes.pdf),
+[all four processes](figures/four_processes.pdf)
+([in one row](figures/four_processes_row.pdf)),
 [Poisson process](figures/poisson_process.pdf),
 [Brownian motion](figures/brownian_motion.pdf),
 [compound Poisson process](figures/compound_poisson.pdf),
