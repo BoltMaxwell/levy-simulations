@@ -8,7 +8,8 @@ r"""Fit a Brownian drift-diffusion (M0) and a Merton jump-diffusion (M1) to a da
 Maximum likelihood and NUTS for both models, model comparison (AIC, BIC and
 10-fold held-out log predictive density), a check of whether the "jumps" are a
 change of volatility regime, and the days the jump model attributes to jumps.
-Writes figures/<name>_*.pdf and results/<name>.json (and the chains as
+Writes figures/tnote_fit.pdf (the slide figure), the other figures to
+figures/diagnostics/, and results/<name>.json (and the chains as
 results/<name>_chains.npz). Takes a few minutes on a laptop CPU.
 """
 
@@ -170,6 +171,8 @@ def main(name="tnote"):
     unit = cfg["unit"]
     figdir, resdir = ROOT / "figures", ROOT / "results"
     figdir.mkdir(exist_ok=True), resdir.mkdir(exist_ok=True)
+    diagdir = figdir / "diagnostics"  # everything but the slide figure of the main fit
+    diagdir.mkdir(exist_ok=True)
     keys = KeyStream(SEED)
     dates, x = cfg["load"]()
     n = len(x)
@@ -194,7 +197,7 @@ def main(name="tnote"):
     for a in axes:
         style(a)
     fig.tight_layout()
-    fig.savefig(figdir / f"{name}_series.pdf", dpi=300)
+    fig.savefig(diagdir / f"{name}_series.pdf", dpi=300)
     plt.close(fig)
 
     # 2. maximum likelihood ------------------------------------------------------------
@@ -237,7 +240,7 @@ def main(name="tnote"):
     for a in (ax, bx):
         style(a)
     fig.tight_layout()
-    fig.savefig(figdir / f"{name}_fit.pdf", dpi=300)
+    fig.savefig((figdir if name == "tnote" else diagdir) / f"{name}_fit.pdf", dpi=300)
     plt.close(fig)
 
     # 4. Bayesian fits ---------------------------------------------------------------------
@@ -291,7 +294,7 @@ def main(name="tnote"):
         h.set_sizes([25]), h.set_alpha(1)
     style(ax)
     fig.tight_layout()
-    fig.savefig(figdir / f"{name}_posterior.pdf", dpi=300)
+    fig.savefig(diagdir / f"{name}_posterior.pdf", dpi=300)
     plt.close(fig)
 
     # 5. comparison ---------------------------------------------------------------------------
@@ -335,7 +338,7 @@ def main(name="tnote"):
     ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper left")
     style(ax)
     fig.tight_layout()
-    fig.savefig(figdir / f"{name}_rolling_sd.pdf", dpi=300)
+    fig.savefig(diagdir / f"{name}_rolling_sd.pdf", dpi=300)
     plt.close(fig)
 
     # 7. days attributed to jumps -----------------------------------------------------------

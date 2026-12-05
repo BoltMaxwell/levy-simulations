@@ -70,9 +70,22 @@ loads and downloads the series. Nothing is shipped: `data/` is git-ignored and
 The default run uses DGS2 for 2019-01-02 to 2024-12-17. It reads
 `data/twoYearTnote.csv` if present and otherwise the file from the downloader
 (the whole series from 1976, cut to those dates; this gives one more change, the
-first of 2019, than the local copy). Figures are `figures/tnote_*.pdf`, numbers are in `results/tnote.json`.
+first of 2019, than the local copy). The slide figure is
+[`figures/tnote_fit.pdf`](figures/tnote_fit.pdf); the other figures of the fit go to
+`figures/diagnostics/`; numbers are in `results/tnote.json`.
 The Poisson sum is truncated at 30 terms, and `b` in M1 is the uncompensated
 drift (the compensated drift of `jump_diffusion_path` is $b + \lambda\mu_J$);
 see the docstring of `levysim.merton`. The jump model is a fat-tailed
 description of daily changes; whether the heavy tails are jumps, or changing
 volatility, is not something i.i.d. data can settle.
+
+`examples/simulate_fit.py` then simulates both fitted models over the dates of
+the data: one path of the yield per posterior draw, started at the first
+observed yield and never shown the data again. It writes
+[`figures/tnote_simulated_paths.pdf`](figures/tnote_simulated_paths.pdf) (the
+observed yield with the simulated median and 95% band, per model) and
+[`figures/tnote_simulated_changes.pdf`](figures/tnote_simulated_changes.pdf)
+(observed daily changes next to one simulated path from each model). The two
+bands are nearly the same, because the models are fitted to the same mean and
+nearly the same variance of the daily changes; they differ in the size of
+individual daily moves, which the second figure shows.
