@@ -23,6 +23,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 uv sync
 uv run python examples/poisson_process.py   # writes figures/poisson_process.pdf
 uv run python examples/sample_paths.py      # four processes, one figure each and one of all four
+uv run python examples/stable_paths.py      # alpha-stable paths for three values of alpha
 uv run python examples/download_data.py     # public daily series into data/ (git-ignored)
 uv run python examples/fit_series.py        # fit diffusion and jump-diffusion to 2-year Treasury changes (a few minutes)
 uv run python examples/fit_slide_figure.py  # the fit in one panel, for the slide
@@ -37,6 +38,7 @@ uv run pytest
 | Brownian motion | `levysim.brownian` | `examples/sample_paths.py` | exact on a time grid: running sum of independent normal increments |
 | Compound Poisson process, $\nu = \lambda F$ | `levysim.compound` | `examples/sample_paths.py` | exact: Poisson jump times, one normal jump size each |
 | Lévy jump-diffusion, equation (3.1) of the notes | `levysim.jump_diffusion` | `examples/sample_paths.py` | exact on a time grid: drift, Brownian motion and compensated compound Poisson process simulated separately and added |
+| Symmetric $\alpha$-stable process, $0<\alpha\le2$ | `levysim.stable` | `examples/stable_paths.py` | exact on a time grid: independent stable increments (Chambers, Mallows and Stuck), scaled by $\Delta t^{1/\alpha}$ |
 
 Figures are written as PDF:
 [all four processes](figures/four_processes.pdf)
@@ -44,7 +46,8 @@ Figures are written as PDF:
 [Poisson process](figures/poisson_process.pdf),
 [Brownian motion](figures/brownian_motion.pdf),
 [compound Poisson process](figures/compound_poisson.pdf),
-[jump-diffusion](figures/jump_diffusion.pdf).
+[jump-diffusion](figures/jump_diffusion.pdf),
+[$\alpha$-stable paths](figures/stable_paths.pdf).
 
 ## Random numbers
 
