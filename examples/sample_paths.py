@@ -16,6 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import MaxNLocator
 
 from levysim import (
     KeyStream,
@@ -30,14 +31,16 @@ from levysim import (
 
 HORIZON = 1.0  # T
 N_STEPS = 2000  # grid steps for the paths with a Brownian part
-N_PATHS = 3
+N_PATHS = 1  # one path per panel: the figure is read on a slide in a few seconds
 SEED = 1  # with seed 0 the lead Poisson path jumps at t = 0.002 and seems to start at 1
 
 RATE = 10.0  # lambda, jumps per unit time
 JUMP_MEAN, JUMP_STD = 0.0, 0.5  # J ~ Normal(mu_J, sigma_J^2)
 DRIFT, SIGMA = 0.0, 0.5  # b and sigma of the jump-diffusion
 
-INK, MUTED, GRID = "#1a1a1a", "#8a8a8a", "#e6e6e6"
+INK, MUTED = "#1a1a1a", "#8a8a8a"
+SMOOTH, JUMP = "#1b6ca8", "#d95f02"  # continuous motion, jumps
+FONT = 12
 
 
 def simulate():
@@ -80,49 +83,49 @@ def simulate():
 
     return {
         "brownian_motion": ("Brownian motion", r"$W_t$", "line", [(t, y, None) for y in w]),
-        "poisson_process": (rf"Poisson process, $\lambda = {RATE:g}$", r"$N_t$", "step",
+        "poisson_process": ("Poisson process", r"$N_t$", "step",
                             [(x, y, None) for x, y in poisson]),
         "compound_poisson": (
-            rf"Compound Poisson process, $\lambda = {RATE:g}$", r"$\sum_{k \leq N_t} J_k$", "step",
+            "Compound Poisson process", r"$\sum_{k \leq N_t} J_k$", "step",
             [(x, y, None) for x, y in compound]),
-        "jump_diffusion": ("Lévy jump-diffusion", r"$L_t$", "line",
+        "jump_diffusion": ("Jump-diffusion", r"$L_t$", "line",
                            [(t, y, c) for y, c in zip(path, n)]),
     }
 
 
 def draw(ax, title, ylabel, kind, paths, xlabel=True):
+    """One process per panel. Blue is continuous motion, orange is a jump; the
+    jump-diffusion has both. The first path is drawn in full colour, any others
+    faintly behind it."""
     for i, (x, y, count) in reversed(list(enumerate(paths))):
         lead = i == 0
-        style = dict(color=INK if lead else MUTED, lw=1.5 if lead else 0.8,
-                     zorder=3 if lead else 2, alpha=1.0 if lead else 0.8)
-        # A jump is drawn as a thin dotted riser, so that it reads as a jump and
-        # not as a steep piece of continuous path, and each path can be followed.
-        riser = dict(colors=style["color"], lw=0.6, ls=":", zorder=style["zorder"], alpha=0.7)
+        alpha = 1.0 if lead else 0.3
         if kind == "step":
-            ax.hlines(y[:-1], x[:-1], x[1:], colors=style["color"], lw=style["lw"],
-                      zorder=style["zorder"], alpha=style["alpha"])
-            ax.vlines(x[1:-1], y[:-2], y[1:-1], **riser)
+            ax.hlines(y[:-1], x[:-1], x[1:], colors=JUMP, lw=2.2 if lead else 1.0, alpha=alpha,
+                      zorder=3 if lead else 2, capstyle="butt")
+            # A jump is a thin dotted riser, so that it does not read as a steep
+            # piece of continuous path.
+            ax.vlines(x[1:-1], y[:-2], y[1:-1], colors=JUMP, lw=0.8, ls=":", alpha=0.7 * alpha)
         else:
             y = y.astype(float)
             if count is not None:
                 at = np.flatnonzero(np.diff(count))  # a jump falls in (t[at], t[at + 1]]
-                ax.vlines(x[at + 1], y[at], y[at + 1], **riser)
+                ax.vlines(x[at + 1], y[at], y[at + 1], colors=JUMP, lw=1.6 if lead else 0.8,
+                          alpha=alpha, zorder=4)
                 x, y = np.insert(x, at + 1, np.nan), np.insert(y, at + 1, np.nan)
-            ax.plot(x, y, **style)
+            ax.plot(x, y, color=SMOOTH, lw=1.4 if lead else 0.8, alpha=alpha, zorder=3 if lead else 2)
     ax.set_xlim(0.0, HORIZON)
-    ax.set_title(title, loc="left", color=INK, fontsize=10)
-    ax.set_ylabel(ylabel)
-    if "Poisson process" in title and "Compound" not in title:
-        ax.yaxis.get_major_locator().set_params(integer=True)
+    ax.set_title(title, loc="left", color=INK, fontsize=FONT + 1, fontweight="bold", pad=8)
+    ax.set_ylabel(ylabel, fontsize=FONT)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer="Poisson process" == title))
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
     if xlabel:
-        ax.set_xlabel(r"time $t$")
-    ax.grid(axis="y", color=GRID, lw=0.8)
-    ax.set_axisbelow(True)
+        ax.set_xlabel(r"time $t$", fontsize=FONT)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(MUTED)
-    ax.tick_params(colors=INK)
+    ax.tick_params(colors=INK, labelsize=FONT - 1, length=3)
 
 
 def main():
@@ -139,10 +142,10 @@ def main():
         print("wrote", out / f"{name}.pdf")
 
     order = ("brownian_motion", "poisson_process", "compound_poisson", "jump_diffusion")
-    fig, axes = plt.subplots(2, 2, figsize=(10.0, 5.6), dpi=300, sharex=True)
+    fig, axes = plt.subplots(2, 2, figsize=(9.0, 5.0), dpi=300, sharex=True)
     for ax, name in zip(axes.flat, order):
         draw(ax, *sims[name], xlabel=ax in axes[1])
-    fig.tight_layout()
+    fig.tight_layout(h_pad=1.6, w_pad=2.0)
     fig.savefig(out / "four_processes.pdf", dpi=300)
     print("wrote", out / "four_processes.pdf")
 
