@@ -12,6 +12,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 uv run python examples/poisson_process.py   # writes figures/poisson_process.pdf
+uv run python examples/sample_paths.py      # four processes, one figure each and one of all four
 uv run pytest
 ```
 
@@ -20,8 +21,16 @@ uv run pytest
 | Process | Module | Example | Method |
 |---|---|---|---|
 | Poisson process, rate $\lambda$ | `levysim.poisson` | `examples/poisson_process.py` | exact: jump times are running sums of $\mathrm{Exp}(\lambda)$ waiting times |
+| Brownian motion | `levysim.brownian` | `examples/sample_paths.py` | exact on a time grid: running sum of independent normal increments |
+| Compound Poisson process, $\nu = \lambda F$ | `levysim.compound` | `examples/sample_paths.py` | exact: Poisson jump times, one normal jump size each |
+| Lévy jump-diffusion, equation (3.1) of the notes | `levysim.jump_diffusion` | `examples/sample_paths.py` | exact on a time grid: drift, Brownian motion and compensated compound Poisson process simulated separately and added |
 
-Figures are written as PDF: [sample paths of a Poisson process with rate 10](figures/poisson_process.pdf).
+Figures are written as PDF:
+[all four processes](figures/four_processes.pdf),
+[Poisson process](figures/poisson_process.pdf),
+[Brownian motion](figures/brownian_motion.pdf),
+[compound Poisson process](figures/compound_poisson.pdf),
+[jump-diffusion](figures/jump_diffusion.pdf).
 
 ## Random numbers
 
